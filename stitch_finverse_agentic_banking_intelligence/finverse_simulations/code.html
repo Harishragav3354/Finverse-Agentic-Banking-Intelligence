@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>FINVERSE | Scenario Simulation</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Geist:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            display: inline-block;
+            line-height: 1;
+            text-transform: none;
+            letter-spacing: normal;
+            word-wrap: normal;
+            white-space: nowrap;
+            direction: ltr;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .glass-card-active {
+            background: rgba(0, 241, 254, 0.05);
+            border: 1px solid rgba(0, 241, 254, 0.3);
+            box-shadow: 0 0 15px rgba(0, 242, 255, 0.15);
+        }
+        .glow-cyan {
+            box-shadow: 0 0 15px rgba(0, 242, 255, 0.3);
+        }
+        .glow-text-cyan {
+            text-shadow: 0 0 8px rgba(0, 242, 255, 0.5);
+        }
+        @keyframes pulse-cyan {
+            0%, 100% { border-color: rgba(0, 241, 254, 0.3); }
+            50% { border-color: rgba(0, 241, 254, 0.8); }
+        }
+        .animate-pulse-cyan {
+            animation: pulse-cyan 2s infinite ease-in-out;
+        }
+        body {
+            background-color: #0A0A0B;
+            color: #e5e2e1;
+            overflow-x: hidden;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0e0e0e;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #353434;
+            border-radius: 10px;
+        }
+    </style>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "primary": "#c8c6c7",
+                    "error-container": "#93000a",
+                    "on-surface-variant": "#c7c6ca",
+                    "surface-variant": "#353434",
+                    "tertiary-fixed": "#72ff70",
+                    "inverse-on-surface": "#313030",
+                    "primary-fixed-dim": "#c8c6c7",
+                    "outline-variant": "#46464a",
+                    "secondary-container": "#00f1fe",
+                    "on-tertiary": "#003907",
+                    "tertiary": "#00e639",
+                    "on-background": "#e5e2e1",
+                    "primary-fixed": "#e5e2e3",
+                    "surface": "#141313",
+                    "on-tertiary-fixed": "#002203",
+                    "surface-container-lowest": "#0e0e0e",
+                    "secondary-fixed-dim": "#00dbe7",
+                    "on-error": "#690005",
+                    "inverse-surface": "#e5e2e1",
+                    "inverse-primary": "#5f5e5f",
+                    "tertiary-fixed-dim": "#00e639",
+                    "tertiary-container": "#000e01",
+                    "on-primary-container": "#7a797a",
+                    "primary-container": "#0a0a0b",
+                    "surface-tint": "#c8c6c7",
+                    "on-primary-fixed-variant": "#474647",
+                    "error": "#ffb4ab",
+                    "on-secondary-fixed": "#002022",
+                    "surface-container-low": "#1c1b1b",
+                    "on-secondary-fixed-variant": "#004f54",
+                    "on-primary": "#313031",
+                    "outline": "#919094",
+                    "background": "#141313",
+                    "on-secondary": "#00363a",
+                    "surface-bright": "#3a3939",
+                    "on-primary-fixed": "#1c1b1c",
+                    "secondary-fixed": "#74f5ff",
+                    "on-tertiary-fixed-variant": "#00530e",
+                    "surface-container-highest": "#353434",
+                    "surface-dim": "#141313",
+                    "on-error-container": "#ffdad6",
+                    "secondary": "#ddfcff",
+                    "on-surface": "#e5e2e1",
+                    "surface-container": "#201f1f",
+                    "surface-container-high": "#2b2a2a",
+                    "on-secondary-container": "#006a70",
+                    "on-tertiary-container": "#008d1f"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "spacing": {
+                    "margin-desktop": "40px",
+                    "gutter": "24px",
+                    "margin-mobile": "16px",
+                    "container-max": "1440px",
+                    "unit": "4px"
+            },
+            "fontFamily": {
+                    "headline-lg-mobile": ["Geist"],
+                    "data-numeral": ["Geist"],
+                    "body-md": ["Inter"],
+                    "body-lg": ["Inter"],
+                    "display-lg": ["Geist"],
+                    "headline-lg": ["Geist"],
+                    "headline-md": ["Geist"],
+                    "label-mono": ["JetBrains Mono"]
+            },
+            "fontSize": {
+                    "headline-lg-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                    "data-numeral": ["20px", {"lineHeight": "24px", "fontWeight": "600"}],
+                    "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                    "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                    "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "500"}],
+                    "label-mono": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "500"}]
+            }
+          },
+        },
+      }
+    </script>
+</head>
+<body class="font-body-md text-body-md selection:bg-secondary-container/30">
+<!-- TopAppBar -->
+<header class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-margin-desktop h-20 bg-surface/80 backdrop-blur-xl border-b border-white/10 shadow-[0_0_15px_rgba(0,242,255,0.15)]">
+<div class="flex items-center gap-8">
+<span class="font-display-lg text-display-lg font-bold text-secondary-fixed tracking-tighter">FINVERSE</span>
+<nav class="hidden md:flex gap-6">
+<a class="font-body-md text-body-md text-secondary-fixed border-b-2 border-secondary-fixed pb-1" href="#">Planner</a>
+<a class="font-body-md text-body-md text-on-surface-variant hover:text-secondary-fixed transition-colors" href="#">Risk</a>
+<a class="font-body-md text-body-md text-on-surface-variant hover:text-secondary-fixed transition-colors" href="#">Liquidity</a>
+</nav>
+</div>
+<div class="flex items-center gap-6">
+<div class="hidden md:flex items-center bg-surface-container-low px-4 py-2 rounded-full border border-white/5">
+<span class="material-symbols-outlined text-on-surface-variant text-sm mr-2">search</span>
+<input class="bg-transparent border-none focus:ring-0 text-label-mono font-label-mono text-on-surface w-48" placeholder="Search scenarios..." type="text"/>
+</div>
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-secondary-fixed cursor-pointer hover:scale-95 duration-200">account_balance_wallet</span>
+<span class="material-symbols-outlined text-secondary-fixed cursor-pointer hover:scale-95 duration-200">monitoring</span>
+<span class="material-symbols-outlined text-secondary-fixed cursor-pointer hover:scale-95 duration-200">notifications</span>
+<div class="w-8 h-8 rounded-full overflow-hidden border border-secondary-fixed/30">
+<img class="w-full h-full object-cover" data-alt="A high-resolution close-up portrait of a professional executive in a sharp charcoal suit, with soft cinematic studio lighting. The background is a dark obsidian gradient with subtle bokeh of blue circuitry patterns. The overall aesthetic is clean, premium, and authoritative, matching a dark-mode luxury financial interface." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCbg1cgwf_A7-nPPKCUlaMg-dvdBvdUxrA67LRCkqbRrW5GUxg7-Lm3M3GiWISyFs2BDFglifLYA4VX4IY3Ao1LcAiUW4yA7bx6XjaqCrHBziEEv2OqC7FfV7WU9n4BlTL_4Rdjq8Uw0_PFo38F4OM9jHThd_rsn-Lu5rEssU2KSC7qkoCm3G2bkyRHmV93w03oCMIaESUpzYTn2UNV2dDrBxKp4VRdVWVIiIza8ZP3XwBJTWdpGWhOvos6JJVzfK_ocdqKZuS0pH0d"/>
+</div>
+</div>
+</div>
+</header>
+<!-- SideNavBar -->
+<aside class="fixed left-0 top-0 h-full flex flex-col py-8 bg-surface-container-lowest/90 backdrop-blur-2xl border-r border-white/5 w-64 z-40 pt-24">
+<div class="px-6 mb-8">
+<div class="flex items-center gap-3 mb-1">
+<div class="w-10 h-10 rounded-lg bg-secondary-container/10 flex items-center justify-center border border-secondary-container/20">
+<span class="material-symbols-outlined text-secondary-fixed-dim" style="font-variation-settings: 'FILL' 1;">memory</span>
+</div>
+<div>
+<h2 class="font-headline-md text-headline-md font-bold text-secondary-fixed">SovereignMesh</h2>
+<p class="font-label-mono text-label-mono text-on-surface-variant opacity-60 uppercase">AI-Native Banking</p>
+</div>
+</div>
+</div>
+<nav class="flex-1 px-4 space-y-1">
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-white/5 transition-all font-label-mono text-label-mono" href="#">
+<span class="material-symbols-outlined">dashboard_customize</span>
+                Mission Control
+            </a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-secondary-fixed bg-secondary-container/10 border-l-4 border-secondary-fixed font-label-mono text-label-mono" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">memory</span>
+                Digital Twin
+            </a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-white/5 transition-all font-label-mono text-label-mono" href="#">
+<span class="material-symbols-outlined">smart_toy</span>
+                Agent Command
+            </a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-white/5 transition-all font-label-mono text-label-mono" href="#">
+<span class="material-symbols-outlined">precision_manufacturing</span>
+                Simulations
+            </a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-white/5 transition-all font-label-mono text-label-mono" href="#">
+<span class="material-symbols-outlined">insights</span>
+                Executive Insights
+            </a>
+</nav>
+<div class="px-4 mt-auto space-y-1">
+<button class="w-full py-3 mb-6 bg-secondary-fixed text-on-secondary-fixed font-label-mono text-label-mono rounded-lg hover:brightness-110 transition-all font-bold uppercase tracking-widest">
+                Execute Protocol
+            </button>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-white/5 transition-all font-label-mono text-label-mono" href="#">
+<span class="material-symbols-outlined">verified_user</span>
+                Security
+            </a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-white/5 transition-all font-label-mono text-label-mono" href="#">
+<span class="material-symbols-outlined">analytics</span>
+                System Health
+            </a>
+</div>
+</aside>
+<!-- Main Canvas -->
+<main class="ml-64 pt-20 min-h-screen">
+<div class="max-w-container-max mx-auto px-margin-desktop py-12">
+<!-- Hero Banner -->
+<section class="relative mb-12 rounded-2xl overflow-hidden h-80 flex flex-col justify-center px-12 border border-white/5">
+<div class="absolute inset-0 z-0">
+
+<div class="absolute inset-0 bg-gradient-to-r from-surface via-transparent to-transparent"></div>
+</div>
+<div class="relative z-10 max-w-2xl">
+<div class="inline-flex items-center gap-2 px-3 py-1 bg-secondary-container/20 border border-secondary-container/40 rounded-full mb-6">
+<span class="material-symbols-outlined text-secondary-fixed text-sm animate-pulse">query_stats</span>
+<span class="font-label-mono text-label-mono text-secondary-fixed uppercase tracking-widest">Query Processing: "Can I buy a bike?"</span>
+</div>
+<h1 class="font-display-lg text-display-lg text-white mb-4">Same bike. Financially healthier future.</h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-lg">
+                        Our AI core has simulated 12,000 potential futures. Delaying your purchase by just 16 weeks maximizes liquidity while protecting your long-term wealth score.
+                    </p>
+</div>
+</section>
+<!-- Scenario Comparison Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-gutter">
+<!-- Scenario A: Buy Now -->
+<div class="glass-card rounded-2xl p-8 flex flex-col relative overflow-hidden group">
+<div class="absolute top-0 right-0 p-4">
+<span class="material-symbols-outlined text-error opacity-40 group-hover:opacity-100 transition-opacity">warning</span>
+</div>
+<div class="mb-8">
+<h3 class="font-label-mono text-label-mono text-error uppercase tracking-tighter mb-1">Scenario A</h3>
+<h2 class="font-headline-md text-headline-md font-bold">Buy Now</h2>
+<p class="text-on-surface-variant text-sm mt-2">Immediate gratification via standard financing.</p>
+</div>
+<div class="space-y-6 flex-1">
+<div class="flex justify-between items-end border-b border-white/5 pb-4">
+<span class="font-label-mono text-label-mono text-on-surface-variant uppercase">Monthly EMI</span>
+<span class="font-data-numeral text-data-numeral text-white">₹12,400</span>
+</div>
+<div class="flex justify-between items-end border-b border-white/5 pb-4">
+<span class="font-label-mono text-label-mono text-on-surface-variant uppercase">Total Interest</span>
+<span class="font-data-numeral text-data-numeral text-error">₹34,200</span>
+</div>
+<div class="flex justify-between items-end border-b border-white/5 pb-4">
+<span class="font-label-mono text-label-mono text-on-surface-variant uppercase">Emerg. Fund Impact</span>
+<span class="font-data-numeral text-data-numeral text-error">-22%</span>
+</div>
+<div class="pt-4">
+<span class="font-label-mono text-label-mono text-on-surface-variant uppercase block mb-3">Health Score Outlook</span>
+<div class="h-2 w-full bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-error" style="width: 45%;"></div>
+</div>
+<span class="font-label-mono text-[10px] text-error mt-2 block">CRITICAL: Liquidity levels drop below safe threshold.</span>
+</div>
+</div>
+<button class="mt-8 w-full py-4 border border-white/10 text-on-surface-variant font-label-mono text-label-mono uppercase hover:bg-white/5 transition-colors">Select Risk Path</button>
+</div>
+<!-- Scenario B: Wait 4 Months (RECOMMENDED) -->
+<div class="glass-card-active rounded-2xl p-8 flex flex-col relative overflow-hidden animate-pulse-cyan">
+<div class="absolute -top-4 -right-4 w-24 h-24 bg-secondary-container/20 blur-3xl"></div>
+<div class="absolute top-0 right-0 p-4">
+<span class="material-symbols-outlined text-secondary-fixed" style="font-variation-settings: 'FILL' 1;">stars</span>
+</div>
+<div class="mb-8">
+<div class="inline-block px-2 py-0.5 bg-secondary-fixed text-on-secondary-fixed font-label-mono text-[10px] font-bold rounded mb-2 uppercase">Recommended</div>
+<h3 class="font-label-mono text-label-mono text-secondary-fixed uppercase tracking-tighter mb-1">Scenario B</h3>
+<h2 class="font-headline-md text-headline-md font-bold glow-text-cyan">Wait 4 Months</h2>
+<p class="text-on-surface-variant text-sm mt-2">Targeted savings with zero debt overhead.</p>
+</div>
+<div class="space-y-6 flex-1">
+<div class="flex justify-between items-end border-b border-white/5 pb-4">
+<span class="font-label-mono text-label-mono text-on-surface-variant uppercase">Savings Target</span>
+<span class="font-data-numeral text-data-numeral text-white">₹45,000/mo</span>
+</div>
+<div class="flex justify-between items-end border-b border-white/5 pb-4">
+<span class="font-label-mono text-label-mono text-secondary-fixed uppercase">Net Savings Benefit</span>
+<span class="font-data-numeral text-data-numeral text-secondary-fixed">₹18,488</span>
+</div>
+<div class="flex justify-between items-end border-b border-white/5 pb-4">
+<span class="font-label-mono text-label-mono text-on-surface-variant uppercase">Emerg. Fund Impact</span>
+<span class="font-data-numeral text-data-numeral text-tertiary">+4.2%</span>
+</div>
+<div class="pt-4">
+<span class="font-label-mono text-label-mono text-on-surface-variant uppercase block mb-3">Health Score Outlook</span>
+<div class="h-2 w-full bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-secondary-container" style="width: 88%;"></div>
+</div>
+<span class="font-label-mono text-[10px] text-secondary-fixed mt-2 block">OPTIMAL: Debt-free asset ownership achieved.</span>
+</div>
+</div>
+<button class="mt-8 w-full py-4 bg-secondary-fixed text-on-secondary-fixed font-label-mono text-label-mono uppercase font-bold glow-cyan hover:scale-[1.02] transition-transform">Execute Protocol B</button>
+</div>
+<!-- Scenario C: Partial Loan -->
+<div class="glass-card rounded-2xl p-8 flex flex-col relative overflow-hidden group">
+<div class="mb-8">
+<h3 class="font-label-mono text-label-mono text-on-surface-variant uppercase tracking-tighter mb-1">Scenario C</h3>
+<h2 class="font-headline-md text-headline-md font-bold">Partial Loan</h2>
+<p class="text-on-surface-variant text-sm mt-2">50% Downpayment + Short-term credit.</p>
+</div>
+<div class="space-y-6 flex-1">
+<div class="flex justify-between items-end border-b border-white/5 pb-4">
+<span class="font-label-mono text-label-mono text-on-surface-variant uppercase">Monthly EMI</span>
+<span class="font-data-numeral text-data-numeral text-white">₹6,800</span>
+</div>
+<div class="flex justify-between items-end border-b border-white/5 pb-4">
+<span class="font-label-mono text-label-mono text-on-surface-variant uppercase">Total Interest</span>
+<span class="font-data-numeral text-data-numeral text-on-surface">₹12,100</span>
+</div>
+<div class="flex justify-between items-end border-b border-white/5 pb-4">
+<span class="font-label-mono text-label-mono text-on-surface-variant uppercase">Emerg. Fund Impact</span>
+<span class="font-data-numeral text-data-numeral text-on-surface">-8.5%</span>
+</div>
+<div class="pt-4">
+<span class="font-label-mono text-label-mono text-on-surface-variant uppercase block mb-3">Health Score Outlook</span>
+<div class="h-2 w-full bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-primary" style="width: 62%;"></div>
+</div>
+<span class="font-label-mono text-[10px] text-on-surface-variant mt-2 block">STABLE: Controlled leverage with manageable risk.</span>
+</div>
+</div>
+<button class="mt-8 w-full py-4 border border-white/10 text-on-surface-variant font-label-mono text-label-mono uppercase hover:bg-white/5 transition-colors">Model Custom Split</button>
+</div>
+</div>
+<!-- Visualization Section -->
+<section class="mt-12">
+<div class="glass-card rounded-2xl p-8 border border-white/5">
+<div class="flex justify-between items-start mb-8">
+<div>
+<h2 class="font-headline-md text-headline-md font-bold mb-1">Dynamic Asset Projection</h2>
+<p class="font-label-mono text-label-mono text-on-surface-variant uppercase tracking-widest">Projection Delta: Savings vs Debt Over 24 Months</p>
+</div>
+<div class="flex gap-4">
+<div class="flex items-center gap-2">
+<div class="w-3 h-3 rounded-full bg-error"></div>
+<span class="font-label-mono text-[10px] text-on-surface-variant uppercase">Debt Load</span>
+</div>
+<div class="flex items-center gap-2">
+<div class="w-3 h-3 rounded-full bg-secondary-fixed"></div>
+<span class="font-label-mono text-[10px] text-on-surface-variant uppercase">Net Equity</span>
+</div>
+</div>
+</div>
+<div class="h-64 w-full relative">
+
+<div class="absolute inset-0 pointer-events-none flex items-center justify-center">
+<span class="font-label-mono text-[10px] opacity-20 uppercase tracking-[0.5em]">Real-time Vector Simulation</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Detailed Impact Bento -->
+<section class="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter">
+<div class="glass-card p-6 rounded-xl flex flex-col justify-between border-l-4 border-l-tertiary">
+<span class="font-label-mono text-[10px] text-on-surface-variant uppercase mb-4 block">Opportunity Cost</span>
+<div>
+<h4 class="text-3xl font-bold font-data-numeral mb-1">₹4,200</h4>
+<p class="font-label-mono text-[10px] text-tertiary">FORGONE INVESTMENT GROWTH</p>
+</div>
+</div>
+<div class="glass-card p-6 rounded-xl flex flex-col justify-between">
+<span class="font-label-mono text-[10px] text-on-surface-variant uppercase mb-4 block">Psychological Stress</span>
+<div>
+<h4 class="text-3xl font-bold font-data-numeral mb-1">LOW</h4>
+<p class="font-label-mono text-[10px] text-secondary-fixed uppercase">FINANCIAL FREEDOM SCORE: 92%</p>
+</div>
+</div>
+<div class="glass-card p-6 rounded-xl flex flex-col justify-between">
+<span class="font-label-mono text-[10px] text-on-surface-variant uppercase mb-4 block">Credit Utility</span>
+<div>
+<h4 class="text-3xl font-bold font-data-numeral mb-1">0%</h4>
+<p class="font-label-mono text-[10px] text-on-surface-variant uppercase">NO CREDIT REQUIRED</p>
+</div>
+</div>
+<div class="glass-card p-6 rounded-xl flex flex-col justify-between">
+<span class="font-label-mono text-[10px] text-on-surface-variant uppercase mb-4 block">Future Purchase Power</span>
+<div>
+<h4 class="text-3xl font-bold font-data-numeral mb-1">+14%</h4>
+<p class="font-label-mono text-[10px] text-tertiary uppercase">COMPOUNDED LIQUIDITY</p>
+</div>
+</div>
+</section>
+</div>
+</main>
+<!-- Footer -->
+<footer class="ml-64 bg-surface-container-low flex justify-between items-center px-margin-desktop py-4 w-[calc(100%-256px)] border-t border-outline-variant">
+<span class="font-label-mono text-label-mono text-on-surface-variant">© 2024 FINVERSE SECURE</span>
+<div class="flex gap-8">
+<a class="font-label-mono text-label-mono text-on-surface-variant hover:text-secondary-fixed transition-colors" href="#">Compliance Status</a>
+<a class="font-label-mono text-label-mono text-on-surface-variant hover:text-secondary-fixed transition-colors" href="#">Secure Connection</a>
+<a class="font-label-mono text-label-mono text-on-surface-variant hover:text-secondary-fixed transition-colors" href="#">Privacy Protocol</a>
+</div>
+</footer>
+<script>
+        // Micro-interactions for glass cards
+        document.querySelectorAll('.glass-card').forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                card.style.transform = 'translateY(-4px)';
+                card.style.transition = 'all 0.3s ease-out';
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'translateY(0)';
+            });
+        });
+
+        // Search Input Animation
+        const searchInput = document.querySelector('input');
+        searchInput.addEventListener('focus', () => {
+            searchInput.parentElement.classList.add('border-secondary-fixed/50');
+            searchInput.parentElement.classList.add('glow-cyan');
+        });
+        searchInput.addEventListener('blur', () => {
+            searchInput.parentElement.classList.remove('border-secondary-fixed/50');
+            searchInput.parentElement.classList.remove('glow-cyan');
+        });
+    </script>
+</body></html>
